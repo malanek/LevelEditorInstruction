@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Instrukcja — Level Editor</title>
+        <style>
+            :root {
+                --bg: #0f1724;
+                --card: #0b1220;
+                --muted: #9aa4b2;
+                --accent: #7dd3fc;
+                --accent-2: #60a5fa;
+                --glass: rgba(255, 255, 255, 0.03);
+                --radius: 14px;
+                --mono: ui-monospace, SFMono-Regular, Menlo, Monaco,
+                    "Roboto Mono", "Segoe UI Mono", monospace;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                height: 100%;
+            }
+            body {
+                margin: 0;
+                font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial;
+                background: linear-gradient(
+                    180deg,
+                    #071028 0%,
+                    #081226 50%,
+                    #061221 100%
+                );
+                color: #e6eef8;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+                padding: 32px;
+            }
+
+            .wrap {
+                max-width: 1100px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: 1fr 360px;
+                gap: 28px;
+                align-items: start;
+            }
+
+            header {
+                grid-column: 1/-1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+            }
+            .logo {
+                width: 62px;
+                height: 62px;
+                border-radius: 12px;
+                background: linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--accent-2)
+                );
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+                color: #04263a;
+                font-size: 20px;
+            }
+            h1 {
+                margin: 0;
+                font-size: 20px;
+            }
+            p.lead {
+                margin: 0;
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+            .lang-select {
+                background: #071827;
+                color: #e6eef8;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+
+            .card {
+                background: linear-gradient(
+                    180deg,
+                    rgba(255, 255, 255, 0.02),
+                    rgba(255, 255, 255, 0.01)
+                );
+                padding: 20px;
+                border-radius: var(--radius);
+                box-shadow: 0 6px 20px rgba(2, 6, 23, 0.6);
+                border: 1px solid rgba(255, 255, 255, 0.03);
+            }
+
+            .main {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            section h2 {
+                margin: 0 0 6px 0;
+                font-size: 15px;
+            }
+            .muted {
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+            .grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .parking-list {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .parking-item {
+                background: var(--glass);
+                padding: 8px 10px;
+                border-radius: 10px;
+                font-weight: 600;
+                font-size: 13px;
+                color: var(--accent-2);
+            }
+
+            .controls {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .kbd {
+                background: #071827;
+                padding: 8px 10px;
+                border-radius: 8px;
+                border: 1px solid rgba(255, 255, 255, 0.03);
+                font-family: var(--mono);
+                font-size: 13px;
+            }
+
+            table.shortcuts {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 6px;
+            }
+            table.shortcuts th,
+            table.shortcuts td {
+                padding: 8px 6px;
+                text-align: left;
+                font-size: 13px;
+            }
+            table.shortcuts th {
+                color: var(--muted);
+                font-weight: 600;
+                width: 140px;
+            }
+            table.shortcuts tr:not(:last-child) {
+                border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+            }
+
+            .hint {
+                background: linear-gradient(
+                    90deg,
+                    rgba(96, 165, 250, 0.06),
+                    rgba(125, 211, 252, 0.04)
+                );
+                padding: 10px;
+                border-radius: 10px;
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+            .inspector {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .prop {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px;
+                background: rgba(255, 255, 255, 0.01);
+                border-radius: 8px;
+            }
+            .prop label {
+                font-size: 13px;
+                color: var(--muted);
+            }
+            .prop .val {
+                font-weight: 700;
+            }
+
+            .steps {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            ol {
+                margin: 0 0 0 18px;
+                padding: 0;
+                color: var(--muted);
+            }
+
+            footer {
+                grid-column: 1/-1;
+                text-align: center;
+                color: var(--muted);
+                font-size: 12px;
+                padding-top: 8px;
+            }
+
+            @media (max-width: 980px) {
+                .wrap {
+                    grid-template-columns: 1fr;
+                    padding: 18px;
+                }
+                .logo {
+                    width: 54px;
+                    height: 54px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <div style="display: flex; align-items: center; gap: 16px">
+                    <div class="logo">LE</div>
+                    <div>
+                        <h1
+                            data-pl="Instrukcja użytkownika — Level Editor"
+                            data-en="User Guide — Level Editor"
+                        >
+                            Instrukcja użytkownika — Level Editor
+                        </h1>
+                        <p
+                            class="lead"
+                            data-pl="Szybki przewodnik po tworzeniu poziomów, zarządzaniu autami i najważniejszych skrótach klawiszowych."
+                            data-en="Quick guide to creating levels, managing cars, and essential keyboard shortcuts."
+                        >
+                            Szybki przewodnik po tworzeniu poziomów, zarządzaniu
+                            autami i najważniejszych skrótach klawiszowych.
+                        </p>
+                    </div>
+                </div>
+                <select id="lang" class="lang-select">
+                    <option value="pl">Polski</option>
+                    <option value="en">English</option>
+                </select>
+            </header>
+
+            <main class="card main">
+                <section>
+                    <h2
+                        data-pl="1. Tworzenie nowego levelu — szybkie kroki"
+                        data-en="1. Creating a New Level — Quick Steps"
+                    >
+                        1. Tworzenie nowego levelu — szybkie kroki
+                    </h2>
+                    <div class="muted steps">
+                        <ol>
+                            <li
+                                data-pl="<strong>Tools → Import Sprite</strong> — dodaj potrzebne sprite'y i zasoby."
+                                data-en="<strong>Tools → Import Sprite</strong> — add required sprites and assets."
+                            >
+                                <strong>Tools → Import Sprite</strong> — dodaj
+                                potrzebne sprite'y i zasoby.
+                            </li>
+                            <li
+                                data-pl="<strong>New Clean Level → Discard &amp; Continue</strong> — zacznij od czystej planszy."
+                                data-en="<strong>New Clean Level → Discard &amp; Continue</strong> — start with a clean board."
+                            >
+                                <strong
+                                    >New Clean Level → Discard &amp;
+                                    Continue</strong
+                                >
+                                — zacznij od czystej planszy.
+                            </li>
+                            <li
+                                data-pl="Po wykonaniu powyższych: edytor przechodzi w tryb tworzenia levelu. Na dole UI pojawia się <strong>Parking</strong> z dostępnymi samochodami."
+                                data-en="After these steps: the editor switches to level creation mode. At the bottom, the <strong>Parking</strong> tab appears with available cars."
+                            >
+                                Po wykonaniu powyższych: edytor przechodzi w
+                                tryb tworzenia levelu. Na dole UI pojawia się
+                                <strong>Parking</strong> z dostępnymi
+                                samochodami.
+                            </li>
+                            <li
+                                data-pl="Kliknij dowolne auto w zakładce <em>Parking</em>, aby umieścić je na planszy."
+                                data-en="Click any car in the <em>Parking</em> tab to place it on the board."
+                            >
+                                Kliknij dowolne auto w zakładce
+                                <em>Parking</em>, aby umieścić je na planszy.
+                            </li>
+                            <li
+                                data-pl="<strong>Tools → Load JSON</strong> — wczytaj wcześniej zapisany level z pliku JSON."
+                                data-en="<strong>Tools → Load JSON</strong> — load a previously saved level from a JSON file."
+                            >
+                                <strong>Tools → Load JSON</strong> — wczytaj
+                                wcześniej zapisany level z pliku JSON.
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 data-pl="2. Gizmo" data-en="2. Gizmo">
+                        2. Praca z Gizmo
+                    </h2>
+                    <div class="muted">
+                        <p
+                            data-pl="Na planszy dostępne jest gizmo (podobne do tego z Unity, ale w 2D). Umożliwia ono intuicyjne przesuwanie i ustawianie obiektów:"
+                            data-en="The editor includes a gizmo (similar to Unity, but in 2D). It allows intuitive movement and positioning of objects:"
+                        >
+                            Na planszy dostępne jest gizmo (podobne do tego z
+                            Unity, ale w 2D). Umożliwia ono intuicyjne
+                            przesuwanie i ustawianie obiektów:
+                        </p>
+                        <ul>
+                            <li
+                                data-pl="Kliknij obiekt, aby go zaznaczyć."
+                                data-en="Click an object to select it."
+                            >
+                                Kliknij obiekt, aby go zaznaczyć.
+                            </li>
+                            <li
+                                data-pl="Przytrzymaj <kbd>Ctrl</kbd> i kliknij kolejne obiekty, aby wybrać wiele naraz."
+                                data-en="Hold <kbd>Ctrl</kbd> and click additional objects to select multiple."
+                            >
+                                Przytrzymaj <kbd>Ctrl</kbd> i kliknij kolejne
+                                obiekty, aby wybrać wiele naraz.
+                            </li>
+                            <li
+                                data-pl="Przeciągnij myszą, aby zaznaczyć obszar i wszystkie obiekty w nim."
+                                data-en="Drag with the mouse to create a selection box and include all objects inside."
+                            >
+                                Przeciągnij myszą, aby zaznaczyć obszar i
+                                wszystkie obiekty w nim.
+                            </li>
+                            <li
+                                data-pl="Zaznaczone obiekty można przesuwać metodą „przeciągnij i upuść” po planszy."
+                                data-en="Selected objects can be moved around the board via drag & drop."
+                            >
+                                Zaznaczone obiekty można przesuwać metodą
+                                „przeciągnij i upuść” po planszy.
+                            </li>
+                            <li
+                                data-pl="Gizmo ułatwia także precyzyjne ustawienie względem siatki."
+                                data-en="The gizmo also helps with precise alignment to the grid."
+                            >
+                                Gizmo ułatwia także precyzyjne ustawienie
+                                względem siatki.
+                            </li>
+                            <li
+                                data-pl="Możesz zmienić tryb Space: Global / Local. W trybie Global przesuwasz obiekty względem osi świata, a w trybie Local względem ich własnych osi."
+                                data-en="You can switch the Space mode: Global / Local. In Global mode, objects move relative to world axes, while in Local mode they move along their own axes."
+                            >
+                                Możesz zmienić tryb Space: Global / Local. W
+                                trybie Global przesuwasz obiekty względem osi
+                                świata, a w trybie Local względem ich własnych
+                                osi.
+                            </li>
+                            <li
+                                data-pl="Możesz także wybrać tryb Pivot: Center / Pivot. W trybie Center wiele obiektów przesuwanych jest względem ich wspólnego środka, a w trybie Pivot względem indywidualnych pivotów."
+                                data-en="You can also switch the Pivot mode: Center / Pivot. In Center mode, multiple objects are moved relative to their collective center, while in Pivot mode they move according to their individual pivots."
+                            >
+                                Możesz także wybrać tryb Pivot: Center / Pivot.
+                                W trybie Center wiele obiektów przesuwanych jest
+                                względem ich wspólnego środka, a w trybie Pivot
+                                względem indywidualnych pivotów.
+                            </li>
+                            <li
+                                data-pl="Przytrzymując <kbd>Alt</kbd> podczas obracania lub przesuwania obiektów, ruch i rotacja będą snapowane zgodnie z ustawieniami Rotation Snap Amount i Grid Snap Amount."
+                                data-en="Holding <kbd>Alt</kbd> while rotating or moving objects will snap their rotation and position according to the Rotation Snap Amount and Grid Snap Amount settings."
+                            >
+                                Przytrzymując <kbd>Alt</kbd> podczas obracania
+                                lub przesuwania obiektów, ruch i rotacja będą
+                                snapowane zgodnie z ustawieniami Rotation Snap
+                                Amount i Grid Snap Amount.
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <h2
+                        data-pl="3. Dodawanie feature’ów na levelu"
+                        data-en="3. Adding Features to the Level"
+                    >
+                        3. Dodawanie feature’ów na levelu
+                    </h2>
+                    <div class="muted">
+                        <p
+                            data-pl="Za pomocą menu <strong>Tools</strong> możesz dodawać specjalne elementy do planszy:"
+                            data-en="Using the <strong>Tools</strong> menu you can add special features to the board:"
+                        >
+                            Za pomocą menu <strong>Tools</strong> możesz dodawać
+                            specjalne elementy do planszy:
+                        </p>
+                        <ul>
+                            <li
+                                data-pl="<strong>Tools → Add Tunnel</strong> — dodaje tunel."
+                                data-en="<strong>Tools → Add Tunnel</strong> — adds a tunnel."
+                            >
+                                <strong>Tools → Add Tunnel</strong> — dodaje
+                                tunel.
+                            </li>
+                            <li
+                                data-pl="<strong>Tools → Add BusLift</strong> — dodaje windę dla autobusu."
+                                data-en="<strong>Tools → Add BusLift</strong> — adds a bus lift."
+                            >
+                                <strong>Tools → Add BusLift</strong> — dodaje
+                                windę dla autobusu.
+                            </li>
+                            <li
+                                data-pl="<strong>Tools → Add Barrier</strong> — dodaje barierę."
+                                data-en="<strong>Tools → Add Barrier</strong> — adds a barrier."
+                            >
+                                <strong>Tools → Add Barrier</strong> — dodaje
+                                barierę.
+                            </li>
+                            <li
+                                data-pl="<strong>Tools → Add Conveyor</strong> — dodaje taśmociąg."
+                                data-en="<strong>Tools → Add Conveyor</strong> — adds a conveyor."
+                            >
+                                <strong>Tools → Add Conveyor</strong> — dodaje
+                                taśmociąg.
+                            </li>
+                        </ul>
+                        <p
+                            data-pl="Po kliknięciu wybranego przycisku, odpowiadający feature pojawi się na planszy i można go przesuwać oraz ustawiać przy pomocy gizmo."
+                            data-en="After clicking the chosen button, the corresponding feature will appear on the board and can be moved or adjusted using the gizmo."
+                        >
+                            Po kliknięciu wybranego przycisku, odpowiadający
+                            feature pojawi się na planszy i można go przesuwać
+                            oraz ustawiać przy pomocy gizmo.
+                        </p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2
+                        data-pl="4. Przyciski Play i Stop"
+                        data-en="4. Play and Stop Buttons"
+                    >
+                        4. Przyciski Play i Stop
+                    </h2>
+                    <div class="muted">
+                        <p
+                            data-pl="Edytor umożliwia szybkie testowanie aktualnie tworzonego poziomu dzięki przyciskom Play i Stop:"
+                            data-en="The editor allows quick testing of the current level using the Play and Stop buttons:"
+                        >
+                            Edytor umożliwia szybkie testowanie aktualnie
+                            tworzonego poziomu dzięki przyciskom Play i Stop:
+                        </p>
+                        <ul>
+                            <li
+                                data-pl="Przycisk <b>Play</b> uruchamia level, który jest obecnie edytowany. Pozwala od razu sprawdzić, jak działa rozgrywka."
+                                data-en="The <b>Play</b> button starts the level currently being edited, allowing immediate gameplay testing."
+                            >
+                                Przycisk <b>Play</b> uruchamia level, który jest
+                                obecnie edytowany. Pozwala od razu sprawdzić,
+                                jak działa rozgrywka.
+                            </li>
+                            <li
+                                data-pl="Przycisk <b>Stop</b> zatrzymuje grę i przywraca edytor do menu edycji."
+                                data-en="The <b>Stop</b> button stops the game and returns the editor to the editing menu."
+                            >
+                                Przycisk <b>Stop</b> zatrzymuje grę i przywraca
+                                edytor do menu edycji.
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 data-pl="5. Ustawienia" data-en="5. Settings">
+                        5. Ustawienia
+                    </h2>
+                    <div class="muted">
+                        <p
+                            data-pl="Edytor posiada zestaw ustawień, które pozwalają dopasować sposób pracy do własnych potrzeb:"
+                            data-en="The editor includes a set of settings that allow customization of the workflow:"
+                        >
+                            Edytor posiada zestaw ustawień, które pozwalają
+                            dopasować sposób pracy do własnych potrzeb:
+                        </p>
+                        <ul>
+                            <li
+                                data-pl="<b>Grid Spacing</b>: określa gęstość siatki w zakładce Parking."
+                                data-en="<b>Grid Spacing</b>: defines the grid density in the Parking tab."
+                            >
+                                <b>Grid Spacing</b>: określa gęstość siatki w
+                                zakładce Parking.
+                            </li>
+                            <li
+                                data-pl="<b>Balls Spacing</b>: określa gęstość siatki w zakładce Balls."
+                                data-en="<b>Balls Spacing</b>: defines the grid density in the Balls tab."
+                            >
+                                <b>Balls Spacing</b>: określa gęstość siatki w
+                                zakładce Balls.
+                            </li>
+                            <li
+                                data-pl="<b>Default Images Path</b>: domyślna ścieżka otwierana przez Windows File Picker podczas importowania spritów."
+                                data-en="<b>Default Images Path</b>: default path opened by Windows File Picker when importing sprites."
+                            >
+                                <b>Default Images Path</b>: domyślna ścieżka
+                                otwierana przez Windows File Picker podczas
+                                importowania spritów.
+                            </li>
+                            <li
+                                data-pl="<b>Default Levels Path</b>: domyślna ścieżka wykorzystywana przy zapisie i odczycie leveli w formacie JSON."
+                                data-en="<b>Default Levels Path</b>: default path used when saving and loading levels in JSON format."
+                            >
+                                <b>Default Levels Path</b>: domyślna ścieżka
+                                wykorzystywana przy zapisie i odczycie leveli w
+                                formacie JSON.
+                            </li>
+                            <li
+                                data-pl="<b>Rotation Snap Amount</b>: wartość (w stopniach), do której snapowana jest rotacja obiektu przy obracaniu z wciśniętym klawiszem ALT."
+                                data-en="<b>Rotation Snap Amount</b>: value (in degrees) to which object rotation is snapped when rotating with ALT held down."
+                            >
+                                <b>Rotation Snap Amount</b>: wartość (w
+                                stopniach), do której snapowana jest rotacja
+                                obiektu przy obracaniu z wciśniętym klawiszem
+                                ALT.
+                            </li>
+                            <li
+                                data-pl="<b>Grid Snap Amount</b>: wartość w formacie float określająca krok snapowania pozycji obiektu na planszy."
+                                data-en="<b>Grid Snap Amount</b>: float value defining the snapping step for object positions on the grid."
+                            >
+                                <b>Grid Snap Amount</b>: wartość w formacie
+                                float określająca krok snapowania pozycji
+                                obiektu na planszy.
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 data-pl="6. Balls" data-en="6. Balls">6. Balls</h2>
+                    <div class="muted">
+                        <p
+                            data-pl="Zakładka Balls umożliwia przegląd dostępnych kulek na levelu. Można poruszać się w górę i w dół przy użyciu scrolla."
+                            data-en="The Balls tab allows browsing available balls for the level. You can scroll up and down using the mouse wheel."
+                        >
+                            Zakładka Balls umożliwia przegląd dostępnych kulek
+                            na levelu. Można poruszać się w górę i w dół przy
+                            użyciu scrolla.
+                        </p>
+                        <ul>
+                            <li
+                                data-pl="Kulki można przesuwać po planszy tak samo jak busy."
+                                data-en="Balls can be moved on the board in the same way as buses."
+                            >
+                                Kulki można przesuwać po planszy tak samo jak
+                                busy.
+                            </li>
+                            <li
+                                data-pl="Można zamieniać miejscami dwie kulki korzystając ze skrótu <kbd>Shift + S</kbd>."
+                                data-en="You can swap two balls using the <kbd>Shift + S</kbd> shortcut."
+                            >
+                                Można zamieniać miejscami dwie kulki korzystając
+                                ze skrótu <kbd>Shift + S</kbd>.
+                            </li>
+                            <li
+                                data-pl="Po usunięciu kulki, automatycznie trafia ona do inwentarza na dole."
+                                data-en="After deleting a ball, it automatically goes to the inventory at the bottom."
+                            >
+                                Po usunięciu kulki, automatycznie trafia ona do
+                                inwentarza na dole.
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 data-pl="7. Info" data-en="7. Info">7. Info</h2>
+                    <div class="muted">
+                        <p
+                            data-pl="Zakładka Info pokazuje status aktualnego levelu, informując czego jeszcze brakuje oraz czy wszystko jest poprawnie ustawione."
+                            data-en="The Info tab shows the status of the current level, indicating what is missing and whether everything is set up correctly."
+                        >
+                            Zakładka Info pokazuje status aktualnego levelu,
+                            informując czego jeszcze brakuje oraz czy wszystko
+                            jest poprawnie ustawione.
+                        </p>
+                        <ul>
+                            <li
+                                data-pl="Pole statusu wyświetla brakujące elementy lub potwierdzenie, że level jest kompletny."
+                                data-en="The status field displays missing elements or confirmation that the level is complete."
+                            >
+                                Pole statusu wyświetla brakujące elementy lub
+                                potwierdzenie, że level jest kompletny.
+                            </li>
+                            <li
+                                data-pl="Możemy zobaczyć aktualnie wybrany sprite, który będzie użyty w levelu."
+                                data-en="You can see the currently selected sprite that will be used in the level."
+                            >
+                                Możemy zobaczyć aktualnie wybrany sprite, który
+                                będzie użyty w levelu.
+                            </li>
+                            <li
+                                data-pl="Dostępna jest opcja zaznaczenia poziomu trudności danego levelu."
+                                data-en="There is an option to set the difficulty level for the current level."
+                            >
+                                Dostępna jest opcja zaznaczenia poziomu
+                                trudności danego levelu.
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Pozostałe sekcje przetłumaczone analogicznie -->
+            </main>
+
+            <aside class="card">
+                <h2 data-pl="Skróty" data-en="Shortcuts">
+                    Skróty — szybka ściąga
+                </h2>
+                <table class="shortcuts">
+                    <tbody>
+                        <tr>
+                            <th>Del</th>
+                            <td data-pl="Usuń auto" data-en="Delete car">
+                                Usuń auto
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Ctrl + S</th>
+                            <td data-pl="Zapisz do JSON" data-en="Save to JSON">
+                                Zapisz do JSON
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Shift + A</th>
+                            <td
+                                data-pl="Dodaj do elementu (tunel/winda)"
+                                data-en="Add to element (tunnel/elevator)"
+                            >
+                                Dodaj do elementu (tunel/winda)
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Shift + X</th>
+                            <td
+                                data-pl="Divide (duży → mały + średni)"
+                                data-en="Divide (large → small + medium)"
+                            >
+                                Divide (duży → mały + średni)
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Shift + M</th>
+                            <td
+                                data-pl="Merge (mały + średni → duży)"
+                                data-en="Merge (small + medium → large)"
+                            >
+                                Merge (mały + średni → duży)
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Shift + G</th>
+                            <td data-pl="Dodaj do grupy" data-en="Add to group">
+                                Dodaj do grupy
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Shift + R</th>
+                            <td data-pl="Rotuj +90°" data-en="Rotate +90°">
+                                Rotuj +90°
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Shift + S</th>
+                            <td
+                                data-pl="Zamień miejscami 2 obiekty"
+                                data-en="Swap 2 objects"
+                            >
+                                Zamień miejscami 2 obiekty
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </aside>
+        </div>
+
+        <script>
+            const select = document.getElementById("lang");
+            function updateLang(lang) {
+                document
+                    .querySelectorAll("[data-" + lang + "]")
+                    .forEach((el) => {
+                        el.innerHTML = el.getAttribute("data-" + lang);
+                    });
+            }
+            select.addEventListener("change", (e) =>
+                updateLang(e.target.value)
+            );
+            updateLang("pl");
+        </script>
+    </body>
+</html>
